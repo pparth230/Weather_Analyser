@@ -1,18 +1,13 @@
 import csv
 import requests
 import statistics
+import matplotlib.pyplot as plt
 
 
 class analyser:
     def __init__(self):
         self.data =[]
         self.headers = []
-
-    def load_csv(self):
-        with open (self.filepath, 'r') as file:
-            reader = csv.DictReader(file)
-            self.headers = reader.fieldnames
-            self.data = list(reader)
 
     def fetch_weather_data(self, city, api_key):
         url = f"http://api.openweathermap.org/data/2.5/forecast?q={city}&appid={api_key}&units=metric"
@@ -90,11 +85,38 @@ class analyser:
             trend = "Decreasing"
 
         print(f"Trend : {trend}")
-        
+    
+    def visualise_parameters(self, variable):
+        dates =[]
+        for row in self.data:
+            dates.append(row['date']) # Fill up the dates from item date in the data
+        x_values = dates
+        if variable == 'rainfall':
+            y_values = self.rainfall_values
+        elif variable == 'temperature':
+            y_values = self.temp_values
+        plt.bar(x_values, y_values)
+        plt.title('rainfall Over Time')
+        plt.xlabel('Date')
+        plt.ylabel('Rainfall (°C)')
+        plt.xticks(rotation=45)  # Rotate date labels so they don't overlap
+        plt.tight_layout()  # Adjust layout to prevent label cutoff
+        plt.savefig('temperature_chart.png')
+        plt.show()
+
+    def forecast_temperature(self,window_size):
+        values = self.temp_values[-window_size:]
+        mean = statistics.mean(values)
+        print( f"Forecast temperature {mean}")
+
+
+
+
 analyser = analyser()
 
 analyser.fetch_weather_data('ahmedabad','7e9925c08c2293c1a0ec16bafc998765')
 analyser.clean_data()
 analyser.analyse_trends()
+analyser.forecast_temperature(5) 
 
-
+    
